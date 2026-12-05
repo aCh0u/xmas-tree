@@ -14,8 +14,16 @@
   var LOCAL = { 'three': './vendor/three.module.js', 'three/addons/': './vendor/addons/' };
   var CDN_MAP = { 'three': CDN + 'build/three.module.js', 'three/addons/': CDN + 'examples/jsm/' };
   var forceLocal = /[?&]local=1/.test(location.search);
+  var GH = 'https://cdn.jsdelivr.net/gh/aCh0u/xmas-tree@main/';
+  var hosted = location.protocol === 'https:' && !forceLocal;
 
-  var imports = (location.protocol === 'https:' && !forceLocal) ? CDN_MAP : LOCAL;
+  var imports = hosted ? CDN_MAP : LOCAL;
+
+  // 线上：样式与脚本也从 jsDelivr 取，github.io 只负责这一个 HTML
+  if (hosted) {
+    var link = document.querySelector('link[rel="stylesheet"]');
+    if (link) link.href = GH + 'css/style.css';
+  }
 
   var map = document.createElement('script');
   map.type = 'importmap';
@@ -25,7 +33,7 @@
   function boot() {
     var app = document.createElement('script');
     app.type = 'module';
-    app.src = './js/main.js';
+    app.src = hosted ? GH + 'js/main.js' : './js/main.js';
     document.body.appendChild(app);
     // 看门狗：8 秒还没起来就提示改用本地资源（CDN 被墙时）
     setTimeout(function () {
