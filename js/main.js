@@ -192,8 +192,17 @@ const ui = createUI({
     ui.setHandStatus(on ? (state.handDetected ? '已识别到手 · 试试张开手掌' : '等待手部入画') : '手势已停止 · 鼠标/键盘可操作');
   },
   cameraChange(id) { restartCamera(id); },
+  musicButton() {
+    if (!music.available) { ui.openMusicPicker(); return; }
+    const on = !state.settings.music;
+    state.settings.music = on;
+    ui.setMusicChecked(on);
+    music.setEnabled(on);
+    ui.toast(on ? '音乐已开启' : '音乐已暂停', 1600);
+  },
   musicFile(file) {
     const name = music.useFile(file);
+    ui.setMusicChecked(true);
     ui.toast(`正在播放：${name || '音乐'}`);
   },
   toggleScatter() {
@@ -588,7 +597,7 @@ async function boot() {
   // 没有音乐文件时给一次温和提示
   setTimeout(() => {
     if (!music.available && state.settings.music) {
-      ui.toast('背景音乐：设置 → ♫ 选择音乐文件，或把 mp3 放进 music/', 3600);
+      ui.toast('想听背景音乐？点右上「♫ 音乐」选一首，文件不会上传', 3600);
     }
   }, 5200);
 

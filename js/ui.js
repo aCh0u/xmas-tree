@@ -101,6 +101,14 @@ export function createUI(handlers = {}) {
   };
   ui.syncControls();
 
+  $('musicBtn').addEventListener('click', () => emit('musicButton'));
+  ui.openMusicPicker = () => $('musicInput').click();
+  ui.setMusicChecked = (on) => {
+    const el = $('t-music');
+    if (el) el.checked = !!on;
+    $('musicBtn').textContent = on ? '♫ 音乐 开' : '♫ 音乐';
+  };
+
   const musicPick = $('musicPick');
   if (musicPick) {
     musicPick.addEventListener('click', () => $('musicInput').click());
