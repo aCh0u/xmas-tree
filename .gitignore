@@ -1,0 +1,4 @@
+.DS_Store
+*.log
+preview/
+tools/__pycache__/

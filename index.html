@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>拾光圣诞 · A LITTLE CHRISTMAS MAGIC</title>
+<meta name="description" content="把回忆，藏进一树星光。手势交互的 3D 粒子圣诞树。" />
+<link rel="stylesheet" href="./css/style.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/addons/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="scene" aria-label="3D 粒子圣诞树"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <div class="ui">
+    <!-- 品牌 -->
+    <header class="brand">
+      <span class="brand-mark">✦</span>
+      <span class="brand-name">拾光圣诞</span>
+      <span class="brand-sub">A LITTLE CHRISTMAS MAGIC</span>
+    </header>
+
+    <!-- 左侧文案 -->
+    <section class="hero">
+      <p class="eyebrow">CHRISTMAS, IN YOUR HANDS</p>
+      <h1>把回忆，<br />藏进一树星光。</h1>
+      <p class="lede">张开手，让星光散落。<br />轻轻一捏，把珍藏的瞬间带到眼前。</p>
+
+      <button class="btn-primary" id="importBtn" type="button">＋ 放入我的照片</button>
+      <input type="file" id="fileInput" accept="image/*" multiple hidden />
+
+      <p class="import-hint" id="importHint">正在载入回忆的光点…</p>
+      <div class="thumbs" id="thumbs" aria-label="照片列表"></div>
+    </section>
+
+    <!-- 顶部右侧：状态与操作 -->
+    <div class="topbar">
+      <div class="perf" id="perf">
+        <span>FPS <b id="perfFps">--</b></span><i>|</i>
+        <span>GPU <b id="perfGpu">--%</b></span><i>|</i>
+        <span>CPU <b id="perfCpu">--%</b></span><i>|</i>
+        <span>延迟 <b id="perfLat">--</b></span>
+      </div>
+      <div class="privacy">
+        <span>本地运行 · 照片不上传</span>
+        <button class="btn-ghost sm" id="fullscreenBtn" type="button">全屏体验</button>
+      </div>
+      <div class="controls">
+        <button class="btn-solid" id="gestureToggle" type="button">停止手势</button>
+        <button class="btn-ghost" id="guideBtn" type="button">手势指南</button>
+        <button class="btn-ghost" id="settingsBtn" type="button">设置</button>
+      </div>
+      <p class="hand-status" id="handStatus">正在启动手势…</p>
+    </div>
+
+    <!-- 右侧设置面板 -->
+    <aside class="panel" id="settingsPanel">
+      <div class="panel-scroll">
+        <div class="row slider-row">
+          <label for="camSize">实时镜头大小</label>
+          <output id="camSizeOut">135%</output>
+          <input id="camSize" type="range" min="90" max="180" value="135" data-unit="%" />
+        </div>
+
+        <div class="panel-title">光效设置</div>
+
+        <div class="row slider-row">
+          <label for="orbCount">照片球数量</label>
+          <output id="orbCountOut">12 颗</output>
+          <input id="orbCount" type="range" min="1" max="21" value="12" data-unit="颗" />
+        </div>
+
+        <div class="row slider-row">
+          <label for="ornamentCount">挂饰数量</label>
+          <output id="ornamentCountOut">21 件</output>
+          <input id="ornamentCount" type="range" min="0" max="40" value="21" data-unit="件" />
+        </div>
+
+        <div class="row select-row">
+          <label for="greenTone">树身绿色</label>
+          <select id="greenTone">
+            <option value="deep" selected>浓绿</option>
+            <option value="pine">松绿</option>
+            <option value="teal">青绿</option>
+            <option value="emerald">翠绿</option>
+          </select>
+        </div>
+
+        <div class="row slider-row">
+          <label for="treeBright">树身亮度</label>
+          <output id="treeBrightOut">125%</output>
+          <input id="treeBright" type="range" min="50" max="200" value="125" data-unit="%" />
+        </div>
+
+        <div class="row slider-row">
+          <label for="nebulaBright">星云亮度</label>
+          <output id="nebulaBrightOut">141%</output>
+          <input id="nebulaBright" type="range" min="40" max="220" value="141" data-unit="%" />
+        </div>
+
+        <div class="row slider-row">
+          <label for="halo">柔光光晕</label>
+          <output id="haloOut">113%</output>
+          <input id="halo" type="range" min="0" max="220" value="113" data-unit="%" />
+        </div>
+
+        <div class="row slider-row">
+          <label for="sparkle">星芒闪烁</label>
+          <output id="sparkleOut">98%</output>
+          <input id="sparkle" type="range" min="0" max="200" value="98" data-unit="%" />
+        </div>
+
+        <div class="panel-title">场景细节</div>
+        <div class="checks">
+          <label><input type="checkbox" id="t-reflection" checked /><span>树下倒影</span></label>
+          <label><input type="checkbox" id="t-crystal" checked /><span>枝头水晶</span></label>
+          <label><input type="checkbox" id="t-photoglow" checked /><span>照片枝光</span></label>
+          <label><input type="checkbox" id="t-dust" checked /><span>前景星尘</span></label>
+          <label><input type="checkbox" id="t-ornament" checked /><span>节日挂饰</span></label>
+          <label><input type="checkbox" id="t-bell" checked /><span>轻铃音</span></label>
+        </div>
+
+        <div class="row btn-row">
+          <button class="btn-link" id="resetBtn" type="button">恢复默认</button>
+        </div>
+        <div class="row btn-row">
+          <button class="btn-link" id="keysBtn" type="button">鼠标与键盘</button>
+        </div>
+
+        <div class="row select-row">
+          <label for="deviceSel">摄像头</label>
+          <select id="deviceSel"><option>正在检测…</option></select>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 底部模式栏 -->
+    <div class="modes">
+      <p class="modes-eyebrow" id="modeEyebrow">THE CHRISTMAS TREE</p>
+      <p class="modes-caption" id="modeCaption">让美好，慢慢聚拢</p>
+      <div class="mode-bar" id="modeBar" role="tablist">
+        <button class="mode is-active" data-mode="tree" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 7 10h3l-4 6h4l-3 5h10l-3-5h4l-4-6h3z"/></svg>
+          <span>圣诞树</span>
+        </button>
+        <button class="mode" data-mode="nebula" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19" /></svg>
+          <span>星云光</span>
+        </button>
+        <button class="mode" data-mode="wreath" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" /><path d="M7.5 7.5 10 10M16.5 7.5 14 10M7.5 16.5 10 14M16.5 16.5 14 14M12 3v2M12 19v2M3 12h2M19 12h2"/></svg>
+          <span>圣诞花环</span>
+        </button>
+        <button class="mode" data-mode="heart" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-4.9-8-10.2A4.8 4.8 0 0 1 12 7a4.8 4.8 0 0 1 8 3.8C20 16.1 12 21 12 21z"/></svg>
+          <span>爱心</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 摄像头画中画 -->
+    <div class="pip" id="pip">
+      <video id="webcam" playsinline muted autoplay></video>
+      <canvas id="landmarks"></canvas>
+      <div class="pip-fallback" id="pipFallback">
+        <span>摄像头未开启</span>
+        <small>鼠标 / 键盘也能玩</small>
+      </div>
+    </div>
+
+    <footer class="foot">MADE OF LIGHT &amp; LITTLE MEMORIES</footer>
+  </div>
+
+  <!-- 照片相框 -->
+  <div class="frame-layer" id="frameLayer" aria-hidden="true">
+    <div class="frame" id="frame">
+      <div class="frame-photo"><img id="frameImg" alt="照片" /></div>
+      <div class="frame-plaque">✦ MERRY CHRISTMAS ✦</div>
+      <svg class="bows bow-tl" viewBox="0 0 120 120" aria-hidden="true">
+        <g>
+          <path d="M58 50C40 26 14 24 12 42c-2 18 26 22 46 12z" fill="#b3273a"/>
+          <path d="M62 50c18-24 44-26 46-8 2 18-26 22-46 12z" fill="#b3273a"/>
+          <path d="M56 56 40 104l12-6 6 10 6-10 12 6-16-48z" fill="#9c2131"/>
+          <ellipse cx="60" cy="52" rx="11" ry="9" fill="#8d1a2b"/>
+          <path d="M58 50C40 26 14 24 12 42" stroke="#d94a5a" stroke-width="2" fill="none" opacity=".6"/>
+        </g>
+      </svg>
+      <svg class="bows bow-tr" viewBox="0 0 120 120" aria-hidden="true">
+        <g>
+          <path d="M58 50C40 26 14 24 12 42c-2 18 26 22 46 12z" fill="#b3273a"/>
+          <path d="M62 50c18-24 44-26 46-8 2 18-26 22-46 12z" fill="#b3273a"/>
+          <path d="M56 56 40 104l12-6 6 10 6-10 12 6-16-48z" fill="#9c2131"/>
+          <ellipse cx="60" cy="52" rx="11" ry="9" fill="#8d1a2b"/>
+          <path d="M58 50C40 26 14 24 12 42" stroke="#d94a5a" stroke-width="2" fill="none" opacity=".6"/>
+        </g>
+      </svg>
+      <svg class="bows bow-bl" viewBox="0 0 120 120" aria-hidden="true">
+        <g>
+          <path d="M58 50C40 26 14 24 12 42c-2 18 26 22 46 12z" fill="#b3273a"/>
+          <path d="M62 50c18-24 44-26 46-8 2 18-26 22-46 12z" fill="#b3273a"/>
+          <path d="M56 56 40 104l12-6 6 10 6-10 12 6-16-48z" fill="#9c2131"/>
+          <ellipse cx="60" cy="52" rx="11" ry="9" fill="#8d1a2b"/>
+          <path d="M58 50C40 26 14 24 12 42" stroke="#d94a5a" stroke-width="2" fill="none" opacity=".6"/>
+        </g>
+      </svg>
+      <svg class="bows bow-br" viewBox="0 0 120 120" aria-hidden="true">
+        <g>
+          <path d="M58 50C40 26 14 24 12 42c-2 18 26 22 46 12z" fill="#b3273a"/>
+          <path d="M62 50c18-24 44-26 46-8 2 18-26 22-46 12z" fill="#b3273a"/>
+          <path d="M56 56 40 104l12-6 6 10 6-10 12 6-16-48z" fill="#9c2131"/>
+          <ellipse cx="60" cy="52" rx="11" ry="9" fill="#8d1a2b"/>
+          <path d="M58 50C40 26 14 24 12 42" stroke="#d94a5a" stroke-width="2" fill="none" opacity=".6"/>
+        </g>
+      </svg>
+      <button class="frame-nav prev" id="framePrev" type="button">‹ 上一张</button>
+      <button class="frame-nav next" id="frameNext" type="button">下一张 ›</button>
+      <button class="frame-close" id="frameClose" type="button" aria-label="关闭">✕</button>
+    </div>
+  </div>
+
+  <!-- 弹层：手势指南 / 键盘 / 欢迎 -->
+  <div class="modal-layer" id="modalLayer" aria-hidden="true">
+    <div class="modal" id="modal">
+      <button class="modal-close" id="modalClose" type="button" aria-label="关闭">✕</button>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div class="loader" id="loader">
+    <div class="loader-star">✦</div>
+    <p>正在点亮一树星光…</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  function show(msg) {
+    let box = document.getElementById('errbox');
+    if (!box) {
+      box = document.createElement('pre');
+      box.id = 'errbox';
+      box.style.cssText = 'position:fixed;z-index:999;left:0;top:0;margin:0;padding:10px;max-width:92vw;white-space:pre-wrap;font:11px/1.6 monospace;color:#ff9a9a;background:rgba(20,0,0,.9)';
+      document.body.appendChild(box);
+    }
+    box.textContent += msg + '\n';
+    document.title = 'ERR ' + msg;
+  }
+  window.addEventListener('error', function (e) {
+    show((e.message || 'error') + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0));
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    show('unhandled: ' + ((e.reason && e.reason.message) || e.reason));
+  });
+})();
+</script>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
