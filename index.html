@@ -6,13 +6,32 @@
 <title>拾光圣诞 · A LITTLE CHRISTMAS MAGIC</title>
 <meta name="description" content="把回忆，藏进一树星光。手势交互的 3D 粒子圣诞树。" />
 <link rel="stylesheet" href="./css/style.css" />
-<script type="importmap">
-{
-  "imports": {
-    "three": "./vendor/three.module.js",
-    "three/addons/": "./vendor/addons/"
+<script>
+/* 线上（https）走 jsDelivr CDN 拉 three.js，本地/离线用 vendor 里的副本；
+   CDN 探测失败时自动回退本地，保证不会白屏。 */
+(function () {
+  var CDN = 'https://cdn.jsdelivr.net/npm/three@0.160.1/';
+  var LOCAL = { 'three': './vendor/three.module.js', 'three/addons/': './vendor/addons/' };
+  var CDN_MAP = { 'three': CDN + 'build/three.module.js', 'three/addons/': CDN + 'examples/jsm/' };
+
+  function start(imports) {
+    var map = document.createElement('script');
+    map.type = 'importmap';
+    map.textContent = JSON.stringify({ imports: imports });
+    document.head.appendChild(map);
+    var app = document.createElement('script');
+    app.type = 'module';
+    app.src = './js/main.js';
+    document.body.appendChild(app);
   }
-}
+
+  if (location.protocol !== 'https:') { start(LOCAL); return; }
+  var done = false;
+  var timer = setTimeout(function () { if (!done) { done = true; start(LOCAL); } }, 2500);
+  fetch(CDN + 'build/three.module.js', { method: 'HEAD', mode: 'no-cors' })
+    .then(function () { if (!done) { done = true; clearTimeout(timer); start(CDN_MAP); } })
+    .catch(function () { if (!done) { done = true; clearTimeout(timer); start(LOCAL); } });
+})();
 </script>
 </head>
 <body>
@@ -262,6 +281,5 @@
   });
 })();
 </script>
-<script type="module" src="./js/main.js"></script>
 </body>
 </html>
