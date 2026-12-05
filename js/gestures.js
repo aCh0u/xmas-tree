@@ -3,8 +3,15 @@
  */
 import { FilesetResolver, HandLandmarker } from '../vendor/mediapipe/vision_bundle.js';
 
-const WASM_PATH = './vendor/mediapipe';
-const MODEL_PATH = './vendor/mediapipe/hand_landmarker.task';
+const LOCAL_WASM = './vendor/mediapipe';
+const LOCAL_MODEL = './vendor/mediapipe/hand_landmarker.task';
+
+// 首次加载的大文件优先走 CDN（国内访问 github.io 很慢），失败再回退本地
+const CDN_WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm';
+const CDN_MODEL = 'https://cdn.jsdelivr.net/gh/aCh0u/xmas-tree@main/vendor/mediapipe/hand_landmarker.task';
+
+const withTimeout = (promise, ms) =>
+  Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
 
 const CONNECTIONS = [
   [0, 1], [1, 2], [2, 3], [3, 4],
@@ -40,17 +47,34 @@ export function createGestures({ video, canvas, onEvent }) {
 
   const emit = (type, payload) => onEvent && onEvent(type, payload);
 
-  async function init() {
-    const vision = await FilesetResolver.forVisionTasks(WASM_PATH);
-    landmarker = await HandLandmarker.createFromOptions(vision, {
-      baseOptions: { modelAssetPath: MODEL_PATH, delegate: 'GPU' },
+  async function build(visionPath, modelPath) {
+    const vision = await withTimeout(FilesetResolver.forVisionTasks(visionPath), 20000);
+    return HandLandmarker.createFromOptions(vision, {
+      baseOptions: { modelAssetPath: modelPath, delegate: 'GPU' },
       runningMode: 'VIDEO',
       numHands: 1,
       minHandDetectionConfidence: 0.55,
       minHandPresenceConfidence: 0.55,
       minTrackingConfidence: 0.5,
     });
-    return true;
+  }
+
+  async function init() {
+    const attempts = [
+      [CDN_WASM, CDN_MODEL, 'CDN'],
+      [LOCAL_WASM, LOCAL_MODEL, 'LOCAL'],
+    ];
+    let lastErr = null;
+    for (const [w, m, tag] of attempts) {
+      try {
+        landmarker = await build(w, m);
+        emit('hand', { detected: false, source: tag });
+        return tag;
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    throw lastErr || new Error('model load failed');
   }
 
   function listCameras() {

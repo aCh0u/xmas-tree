@@ -569,17 +569,18 @@ async function boot() {
     ui.setMode('tree');
   }
 
-  // 手势模型
+  // 先让画面跑起来（首屏只需要 three.js 那点体积）
+  tick();
+  setTimeout(() => ui.hideLoader(), 260);
+
+  // 手势模型放后台加载，不阻塞首屏
   const noGesture = params.get('nogesture') === '1';
   if (!noGesture) {
-    ui.setHandStatus('正在加载手势模型…');
-    try {
-      await gestures.init();
-      const ok = await startCamera();
-      if (!ok) ui.setPipMode(false);
-    } catch (err) {
-      ui.setPipMode(false, '手势模型不可用 · 鼠标/键盘也能玩');
-    }
+    ui.setHandStatus('手势模型后台加载中…（首次约 16MB）');
+    gestures
+      .init()
+      .then(() => startCamera())
+      .catch(() => ui.setPipMode(false, '手势模型加载失败 · 鼠标/键盘也能玩'));
   } else {
     ui.setPipMode(false, '鼠标模式');
   }
@@ -607,8 +608,6 @@ async function boot() {
     }, 1200);
   }
 
-  tick();
-  setTimeout(() => ui.hideLoader(), 420);
 }
 
 window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
