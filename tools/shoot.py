@@ -25,6 +25,8 @@ class Tab:
         self.msg_id = 0
         self.send("Page.enable")
         self.send("Runtime.enable")
+        self.send("Network.enable")
+        self.send("Network.setCacheDisabled", {"cacheDisabled": True})
 
     def send(self, method, params=None):
         self.msg_id += 1

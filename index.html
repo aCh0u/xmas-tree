@@ -7,30 +7,41 @@
 <meta name="description" content="把回忆，藏进一树星光。手势交互的 3D 粒子圣诞树。" />
 <link rel="stylesheet" href="./css/style.css" />
 <script>
-/* 线上（https）走 jsDelivr CDN 拉 three.js，本地/离线用 vendor 里的副本；
-   CDN 探测失败时自动回退本地，保证不会白屏。 */
+/* 线上（https）走 jsDelivr CDN 拉 three.js；本地/离线用 vendor 里的副本。
+   注意：这段在 <head> 里执行，此时 document.body 还不存在，必须等 DOM 就绪再插 app。 */
 (function () {
   var CDN = 'https://cdn.jsdelivr.net/npm/three@0.160.1/';
   var LOCAL = { 'three': './vendor/three.module.js', 'three/addons/': './vendor/addons/' };
   var CDN_MAP = { 'three': CDN + 'build/three.module.js', 'three/addons/': CDN + 'examples/jsm/' };
+  var forceLocal = /[?&]local=1/.test(location.search);
 
-  function start(imports) {
-    var map = document.createElement('script');
-    map.type = 'importmap';
-    map.textContent = JSON.stringify({ imports: imports });
-    document.head.appendChild(map);
+  var imports = (location.protocol === 'https:' && !forceLocal) ? CDN_MAP : LOCAL;
+
+  var map = document.createElement('script');
+  map.type = 'importmap';
+  map.textContent = JSON.stringify({ imports: imports });
+  document.head.appendChild(map);
+
+  function boot() {
     var app = document.createElement('script');
     app.type = 'module';
     app.src = './js/main.js';
     document.body.appendChild(app);
+    // 看门狗：8 秒还没起来就提示改用本地资源（CDN 被墙时）
+    setTimeout(function () {
+      if (window.__xmas || !imports.three.startsWith('http')) return;
+      var tip = document.createElement('div');
+      tip.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:999;padding:18px 22px;border-radius:12px;border:1px solid rgba(231,200,139,.35);background:rgba(8,10,8,.92);color:#efe6d4;font:13px/1.9 "PingFang SC",sans-serif;text-align:center;max-width:80vw';
+      tip.innerHTML = 'CDN 资源加载失败或太慢<br><a href="?local=1" style="color:#e7c88b">点这里改用本地文件重试</a>';
+      document.body.appendChild(tip);
+    }, 8000);
   }
 
-  if (location.protocol !== 'https:') { start(LOCAL); return; }
-  var done = false;
-  var timer = setTimeout(function () { if (!done) { done = true; start(LOCAL); } }, 2500);
-  fetch(CDN + 'build/three.module.js', { method: 'HEAD', mode: 'no-cors' })
-    .then(function () { if (!done) { done = true; clearTimeout(timer); start(CDN_MAP); } })
-    .catch(function () { if (!done) { done = true; clearTimeout(timer); start(LOCAL); } });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
+  }
 })();
 </script>
 </head>
