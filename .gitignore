@@ -2,3 +2,7 @@
 *.log
 preview/
 tools/__pycache__/
+music/*.mflac*
+music/*.mgg*
+music/*.qmc*
+music/*.mflac0.flac
