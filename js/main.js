@@ -13,6 +13,7 @@ import { createPhotoCloud, makePlaceholderPhotos } from './photos.js';
 import { createUI } from './ui.js';
 import { createGestures } from './gestures.js';
 import { createAudio } from './audio.js';
+import { createMusic } from './music.js';
 
 const MODE_INDEX = { tree: 0, nebula: 1, wreath: 2, heart: 3 };
 const params = new URLSearchParams(location.search);
@@ -175,6 +176,7 @@ const photos = createPhotoCloud();
 world.add(photos.group);
 
 const audio = createAudio();
+const music = createMusic();
 
 /* ------------------------------------------------------------------ UI */
 const ui = createUI({
@@ -190,6 +192,10 @@ const ui = createUI({
     ui.setHandStatus(on ? (state.handDetected ? '已识别到手 · 试试张开手掌' : '等待手部入画') : '手势已停止 · 鼠标/键盘可操作');
   },
   cameraChange(id) { restartCamera(id); },
+  musicFile(file) {
+    const name = music.useFile(file);
+    ui.toast(`正在播放：${name || '音乐'}`);
+  },
   toggleScatter() {
     applyMode(state.mode === 'tree' ? 'nebula' : 'tree');
   },
@@ -254,6 +260,12 @@ function applySetting(key, value) {
       break;
     case 'crystal':
       tree.setCrystalVisible(value);
+      break;
+    case 'music':
+      music.setEnabled(value);
+      break;
+    case 'musicVolume':
+      music.setVolume(value);
       break;
     case 'photoGlow':
       photos.items().forEach((it) => { it.glowSprite.visible = value; });
@@ -573,6 +585,13 @@ async function boot() {
   tick();
   setTimeout(() => ui.hideLoader(), 260);
 
+  // 没有音乐文件时给一次温和提示
+  setTimeout(() => {
+    if (!music.available && state.settings.music) {
+      ui.toast('背景音乐：设置 → ♫ 选择音乐文件，或把 mp3 放进 music/', 3600);
+    }
+  }, 5200);
+
   // 手势模型放后台加载，不阻塞首屏
   const noGesture = params.get('nogesture') === '1';
   if (!noGesture) {
@@ -610,8 +629,8 @@ async function boot() {
 
 }
 
-window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
-window.addEventListener('keydown', () => audio.unlock(), { once: true });
+window.addEventListener('pointerdown', () => { audio.unlock(); music.unlock(); }, { once: true });
+window.addEventListener('keydown', () => { audio.unlock(); music.unlock(); }, { once: true });
 
 boot().catch((err) => {
   console.error(err);
@@ -620,4 +639,4 @@ boot().catch((err) => {
 });
 
 // 便于调试
-window.__xmas = { state, tree, photos, ui, applyMode, camera, scene, importPhotos, focusPhoto, gestures };
+window.__xmas = { state, tree, photos, ui, applyMode, camera, scene, importPhotos, focusPhoto, gestures, music, audio };

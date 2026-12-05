@@ -34,7 +34,8 @@ export const DEFAULTS = {
   dust: true,
   ornament: true,
   bell: true,
-  music: false,
+  music: true,
+  musicVolume: 45,
 };
 
 export const state = {

@@ -69,7 +69,7 @@
     <!-- 左侧文案 -->
     <section class="hero">
       <p class="eyebrow">CHRISTMAS, IN YOUR HANDS</p>
-      <h1>把回忆，<br />藏进一树星光。</h1>
+      <h1>xyx，<br />圣诞快乐</h1>
       <p class="lede">张开手，让星光散落。<br />轻轻一捏，把珍藏的瞬间带到眼前。</p>
 
       <button class="btn-primary" id="importBtn" type="button">＋ 放入我的照片</button>
@@ -156,6 +156,16 @@
           <input id="sparkle" type="range" min="0" max="200" value="98" data-unit="%" />
         </div>
 
+        <div class="row slider-row">
+          <label for="musicVolume">音乐音量</label>
+          <output id="musicVolumeOut">45%</output>
+          <input id="musicVolume" type="range" min="0" max="100" value="45" data-unit="%" />
+        </div>
+        <div class="row btn-row">
+          <button class="btn-link" id="musicPick" type="button">♫ 选择音乐文件</button>
+        </div>
+        <input type="file" id="musicInput" accept="audio/*" hidden />
+
         <div class="panel-title">场景细节</div>
         <div class="checks">
           <label><input type="checkbox" id="t-reflection" checked /><span>树下倒影</span></label>
@@ -164,6 +174,7 @@
           <label><input type="checkbox" id="t-dust" checked /><span>前景星尘</span></label>
           <label><input type="checkbox" id="t-ornament" checked /><span>节日挂饰</span></label>
           <label><input type="checkbox" id="t-bell" checked /><span>轻铃音</span></label>
+          <label><input type="checkbox" id="t-music" checked /><span>背景音乐</span></label>
         </div>
 
         <div class="row btn-row">

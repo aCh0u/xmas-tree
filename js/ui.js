@@ -13,9 +13,10 @@ const SLIDERS = [
   ['nebulaBright', 'nebulaBrightOut', '%'],
   ['halo', 'haloOut', '%'],
   ['sparkle', 'sparkleOut', '%'],
+  ['musicVolume', 'musicVolumeOut', '%'],
 ];
 
-const CHECKS = ['reflection', 'crystal', 'photoGlow', 'dust', 'ornament', 'bell'];
+const CHECKS = ['reflection', 'crystal', 'photoGlow', 'dust', 'ornament', 'bell', 'music'];
 
 const GUIDE_HTML = `
   <h2>手势指南</h2>
@@ -99,6 +100,16 @@ export function createUI(handlers = {}) {
     document.documentElement.style.setProperty('--pip-scale', s.camSize / 135);
   };
   ui.syncControls();
+
+  const musicPick = $('musicPick');
+  if (musicPick) {
+    musicPick.addEventListener('click', () => $('musicInput').click());
+    $('musicInput').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) emit('musicFile', f);
+      e.target.value = '';
+    });
+  }
 
   $('resetBtn').addEventListener('click', () => {
     Object.assign(state.settings, DEFAULTS);
