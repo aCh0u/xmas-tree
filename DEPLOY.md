@@ -29,24 +29,27 @@ cloudflared tunnel --url http://localhost:8000
 
 ## 方式二：GitHub Pages（永久、免费）
 
+本目录**已经初始化成 git 仓库并提交好了**（`main` 分支，32 个文件，含 `.nojekyll`，MediaPipe 的 bundle 已改成 `.js` 以免 Pages 的 MIME 问题）。只剩推送：
+
+1. 在 https://github.com/new 新建仓库，名字例如 `xmas-tree`，**选 Public**（免费版 Pages 需要公开仓库），不要勾选任何初始化文件；
+2. 推送：
+
 ```bash
-cd xmas
-git init
-git add .
-git commit -m "xmas tree"
-# 建一个空仓库后：
-git remote add origin https://github.com/<你的用户名>/<仓库名>.git
-git branch -M main
+cd /Users/jaygao/Desktop/test_space/xmas
+git remote add origin https://github.com/<你的用户名>/xmas-tree.git
 git push -u origin main
 ```
 
-然后在 GitHub 仓库 → Settings → Pages → Source 选 `Deploy from a branch` → 分支 `main` / 根目录 → Save。
-约 1 分钟后得到 `https://<用户名>.github.io/<仓库名>/`。
+> 走 HTTPS 推送需要 Personal Access Token（GitHub 已不支持密码）；嫌麻烦可以用 **GitHub Desktop** 直接「Add Local Repository」然后 Publish，图形界面会帮你登录。
+
+3. 仓库页 → **Settings → Pages** → Source 选 `Deploy from a branch` → 分支 `main`、目录 `/ (root)` → Save；
+4. 等 1～2 分钟，得到 `https://<用户名>.github.io/<仓库名>/`。
 
 要点：
-- 工程本来就是纯静态、无构建，直接推即可；
-- `vendor/` 里是 29MB 依赖（three.js + 手势模型），单文件最大 7.5MB，GitHub 完全放得下；
-- 以后换照片/改文案，`git push` 就更新，链接不变。
+- 工程是纯静态、无构建，推上去就能跑；
+- 首次打开要下 7.5MB 的手势模型，等几秒属正常；
+- 以后改照片/文案：`git add -A && git commit -m "update" && git push`，链接不变；
+- 仓库里没有 `preview/` 和 `refs/`（已在 `.gitignore` 里排除），体积约 29MB。
 
 ## 方式三：Vercel / Netlify 拖拽（不用命令行）
 
