@@ -14,7 +14,7 @@
   var LOCAL = { 'three': './vendor/three.module.js', 'three/addons/': './vendor/addons/' };
   var CDN_MAP = { 'three': CDN + 'build/three.module.js', 'three/addons/': CDN + 'examples/jsm/' };
   var forceLocal = /[?&]local=1/.test(location.search);
-  var GH = 'https://cdn.jsdelivr.net/gh/aCh0u/xmas-tree@main/';
+  var GH = 'https://cdn.jsdelivr.net/gh/aCh0u/xmas-tree@593f78c/';
   var hosted = location.protocol === 'https:' && !forceLocal;
 
   var imports = hosted ? CDN_MAP : LOCAL;
